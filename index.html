@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#f4f6f7" />
+  <title>My Whisky Collection</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">PERSONAL ARCHIVE</p>
+      <h1>MY WHISKY<br>COLLECTION</h1>
+      <p class="hero-sub">증류소별로 정리한 개인 위스키 컬렉션</p>
+    </div>
+    <div class="header-actions">
+      <button id="adminBtn" class="ghost-btn" type="button">관리자 로그인</button>
+      <div class="main-qr" title="배포된 사이트 주소 QR">
+        <div id="qrCode" class="qr-box"><span>QR</span></div>
+        <div><strong>MAIN PAGE</strong><small id="qrHint">온라인 배포 후 생성</small></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="toolbar" aria-label="검색 및 필터">
+      <label class="search-wrap">
+        <span>SEARCH</span>
+        <input id="search" type="search" placeholder="제품명 · 증류소 · 에디션 · 도수 검색" autocomplete="off" />
+      </label>
+      <label><span>COUNTRY</span><select id="countryFilter"><option value="all">전체 국가</option></select></label>
+      <label><span>REGION</span><select id="regionFilter"><option value="all">전체 지역</option></select></label>
+      <label><span>DISTILLERY</span><select id="distilleryFilter"><option value="all">전체 증류소</option></select></label>
+      <label><span>STATUS</span><select id="statusFilter"><option value="all">전체 상태</option><option value="unopened">미개봉</option><option value="opened">개봉</option><option value="empty">소진</option></select></label>
+      <label><span>SORT</span><select id="sortFilter"><option value="custom" selected>사용자 지정 순서</option><option value="name">제품명</option><option value="age_desc">숙성연수 높은순</option><option value="abv_desc">도수 높은순</option><option value="year_desc">출시년도 최신순</option></select></label>
+      <button id="resetBtn" class="reset-btn" type="button">초기화</button>
+    </section>
+
+    <section class="stats" aria-label="컬렉션 통계">
+      <div><strong id="visibleCount">0</strong><span>표시 중</span></div>
+      <div><strong id="totalCount">0</strong><span>전체 병</span></div>
+      <div><strong id="distilleryCount">0</strong><span>증류소</span></div>
+      <div><strong id="openedCount">0</strong><span>개봉</span></div>
+      <div class="view-switch" role="group" aria-label="보기 방식">
+        <button id="listViewBtn" class="view-btn active" type="button" aria-pressed="true" title="기본 보기"><span class="view-icon list-icon" aria-hidden="true"></span>기본</button>
+        <button id="gridViewBtn" class="view-btn" type="button" aria-pressed="false" title="자세히 보기"><span class="view-icon grid-icon" aria-hidden="true"></span>자세히 보기</button>
+        <button id="plainViewBtn" class="view-btn" type="button" aria-pressed="false" title="텍스트 리스트만 보기"><span class="view-icon plain-icon" aria-hidden="true"></span>리스트</button>
+      </div>
+      <button id="orderBtn" class="ghost-btn hidden" type="button">순서 편집</button>
+      <button id="addBtn" class="primary-btn hidden" type="button">+ 위스키 추가</button>
+    </section>
+
+    <section id="notice" class="notice hidden"></section>
+    <section id="collection" class="collection" aria-live="polite"></section>
+  </main>
+
+  <footer>MY WHISKY COLLECTION</footer>
+
+  <dialog id="loginDialog" class="modal">
+    <form id="loginForm" class="modal-card compact-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">ADMIN</p><h2>관리자 로그인</h2></div>
+        <button type="button" class="icon-btn" data-close="loginDialog">×</button>
+      </div>
+      <label>이메일<input id="loginEmail" type="email" required autocomplete="username"></label>
+      <label>비밀번호<input id="loginPassword" type="password" required autocomplete="current-password"></label>
+      <p id="loginError" class="form-error"></p>
+      <button class="primary-btn full" type="submit">로그인</button>
+    </form>
+  </dialog>
+
+  <dialog id="editDialog" class="modal wide">
+    <form id="whiskyForm" class="modal-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">ADMIN</p><h2 id="formTitle">위스키 추가</h2></div>
+        <button type="button" class="icon-btn" data-close="editDialog">×</button>
+      </div>
+      <input id="editId" type="hidden">
+      <div class="editor-layout">
+        <div class="form-grid">
+          <label>국가<input id="country" type="text" placeholder="Scotland"></label>
+          <label>지역<input id="region" type="text" placeholder="Islay"></label>
+          <label>분류<input id="category" type="text" placeholder="Single Malt"></label>
+          <label>증류소<input id="distillery" type="text" placeholder="Lagavulin" required></label>
+          <label class="span-2">제품명<input id="name" type="text" placeholder="Lagavulin 12 Year Old" required></label>
+          <label class="span-2">Edition<input id="edition" type="text" placeholder="Special Release 2023"></label>
+          <label>숙성연수<input id="age" type="number" min="0" step="1" placeholder="12"></label>
+          <label>ABV (%)<input id="abv" type="number" min="0" max="100" step="0.1" placeholder="56.4"></label>
+          <label>출시년도<input id="releaseYear" type="number" min="1800" max="2100" step="1" placeholder="2023"></label>
+          <label>상태<select id="status"><option value="unopened">미개봉</option><option value="opened">개봉</option><option value="empty">소진</option></select></label>
+          <label class="span-2">병 사진 업로드<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <label class="span-2">또는 이미지 URL<input id="imageUrl" type="url" placeholder="https://.../bottle.png"></label>
+          <label class="span-2">메모<textarea id="note" rows="4" placeholder="구매정보, 시음 메모 등"></textarea></label>
+        </div>
+        <aside class="photo-panel">
+          <div class="photo-guide-title">PHOTO GUIDE</div>
+          <div id="imagePreviewWrap" class="preview-wrap"><div class="preview-empty">BOTTLE<br>PREVIEW</div><img id="imagePreview" alt="병 이미지 미리보기"></div>
+          <ul class="photo-guide">
+            <li>병 + 정품 박스가 함께 나온 정면 제품컷 우선</li>
+            <li>병과 박스 전체가 잘리지 않는 사진</li>
+            <li>흰색/투명 배경 우선</li>
+            <li>잔·사람·테이블 등 불필요한 소품은 피하기</li>
+          </ul>
+        </aside>
+      </div>
+      <p id="formError" class="form-error"></p>
+      <div class="form-actions">
+        <button type="button" class="danger-btn hidden" id="deleteBtn">삭제</button>
+        <span></span>
+        <button type="button" class="ghost-btn" data-close="editDialog">취소</button>
+        <button type="submit" class="primary-btn" id="saveBtn">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog" class="modal detail-modal">
+    <div id="detailContent" class="detail-card"></div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
